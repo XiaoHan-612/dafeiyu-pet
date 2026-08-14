@@ -1,0 +1,19 @@
+# 测试文件
+test_*.png
+test_*.jpg
+
+# 配置文件（用户特定）
+config.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 临时文件
+*.tmp
+*.bak
+
+# 编辑器
+.vscode/
+.idea/

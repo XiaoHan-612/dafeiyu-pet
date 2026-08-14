@@ -61,7 +61,10 @@ EXPRESSIONS = {
 # ═══════════════════════════════════════════════════
 
 class GifAnimation:
-    """GIF 动画 - 处理棋盘格透明度"""
+    """GIF 动画 - 实时处理棋盘格透明度"""
+
+    CHECKER_1 = (238, 237, 237)
+    CHECKER_2 = (202, 201, 202)
 
     def __init__(self, gif_path, size=(200, 200)):
         self.frames = []
@@ -75,11 +78,13 @@ class GifAnimation:
 
                 new_pixels = []
                 for r, g, b, a in pixels:
-                    if (abs(r - 238) < 5 and abs(g - 237) < 5 and abs(b - 237) < 5) or \
-                       (abs(r - 202) < 5 and abs(g - 201) < 5 and abs(b - 202) < 5):
-                        new_pixels.append((255, 255, 255, 255))
+                    dist1 = abs(r - self.CHECKER_1[0]) + abs(g - self.CHECKER_1[1]) + abs(b - self.CHECKER_1[2])
+                    dist2 = abs(r - self.CHECKER_2[0]) + abs(g - self.CHECKER_2[1]) + abs(b - self.CHECKER_2[2])
+
+                    if dist1 < 25 or dist2 < 25:
+                        new_pixels.append((r, g, b, 0))
                     else:
-                        new_pixels.append((r, g, b, a))
+                        new_pixels.append((r, g, b, 255))
 
                 frame.putdata(new_pixels)
                 frame = frame.resize(size, Image.Resampling.LANCZOS)
@@ -221,12 +226,11 @@ class DesktopPet:
         self.root.withdraw()
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
-        self.root.attributes("-transparentcolor", "white")
-        self.root.configure(bg="white")
 
         sz = self._sz()
+        # 使用黑色背景，GIF本身有透明通道
         self.canvas = tk.Canvas(
-            self.root, width=sz, height=sz, bg="white", highlightthickness=0
+            self.root, width=sz, height=sz, bg="black", highlightthickness=0
         )
         self.canvas.pack()
 

@@ -57,42 +57,27 @@ EXPRESSIONS = {
 
 
 # ═══════════════════════════════════════════════════
-#  GIF 动画加载器
+#  动画加载器
 # ═══════════════════════════════════════════════════
 
-class GifAnimation:
-    """GIF 动画 - 实时处理棋盘格透明度"""
+class PngSequence:
+    """PNG帧序列动画"""
 
-    CHECKER_1 = (238, 237, 237)
-    CHECKER_2 = (202, 201, 202)
-
-    def __init__(self, gif_path, size=(200, 200)):
+    def __init__(self, folder_path, size=(200, 200)):
         self.frames = []
         self.durations = []
         self.idx = 0
         try:
-            gif = Image.open(res(gif_path))
-            for frame in ImageSequence.Iterator(gif):
-                frame = frame.convert("RGBA")
-                pixels = list(frame.getdata())
-
-                new_pixels = []
-                for r, g, b, a in pixels:
-                    dist1 = abs(r - self.CHECKER_1[0]) + abs(g - self.CHECKER_1[1]) + abs(b - self.CHECKER_1[2])
-                    dist2 = abs(r - self.CHECKER_2[0]) + abs(g - self.CHECKER_2[1]) + abs(b - self.CHECKER_2[2])
-
-                    if dist1 < 25 or dist2 < 25:
-                        new_pixels.append((r, g, b, 0))
-                    else:
-                        new_pixels.append((r, g, b, 255))
-
-                frame.putdata(new_pixels)
-                frame = frame.resize(size, Image.Resampling.LANCZOS)
-                self.frames.append(ImageTk.PhotoImage(frame))
-                duration = frame.info.get("duration", 100) if hasattr(frame, 'info') else 100
-                self.durations.append(max(duration, 50))
+            full_path = res(folder_path)
+            if os.path.isdir(full_path):
+                files = sorted([f for f in os.listdir(full_path) if f.endswith('.png')])
+                for f in files:
+                    img = Image.open(os.path.join(full_path, f)).convert('RGBA')
+                    img = img.resize(size, Image.Resampling.LANCZOS)
+                    self.frames.append(ImageTk.PhotoImage(img))
+                self.durations = [100] * len(self.frames)  # 默认100ms每帧
         except Exception as e:
-            print(f"[GIF 加载失败] {gif_path}: {e}")
+            print(f"[PNG序列加载失败] {folder_path}: {e}")
 
     def current(self):
         return self.frames[self.idx % len(self.frames)] if self.frames else None
@@ -304,9 +289,10 @@ class DesktopPet:
         if cache_key in self._cache:
             return self._cache[cache_key]
 
-        path = "assets/deepseek_whale/idle.gif"
+        # 使用PNG帧序列
+        path = "assets/deepseek_whale/idle"
         try:
-            anim = GifAnimation(path, size)
+            anim = PngSequence(path, size)
             self._cache[cache_key] = anim
             return anim
         except Exception as e:

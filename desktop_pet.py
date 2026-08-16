@@ -35,6 +35,13 @@ def get_base_path():
     return os.path.dirname(os.path.abspath(__file__))
 
 
+def get_config_path():
+    """配置文件放在exe同目录（单文件模式不能放_MEIPASS临时目录）"""
+    if getattr(sys, 'frozen', False):
+        return os.path.join(os.path.dirname(sys.executable), "config.json")
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+
+
 def res(relative):
     return os.path.join(get_base_path(), relative)
 
@@ -162,7 +169,7 @@ class Settings:
     }
 
     def __init__(self):
-        self.path = os.path.join(get_base_path(), "config.json")
+        self.path = get_config_path()
         self.data = self._load()
 
     def _load(self):
@@ -613,8 +620,25 @@ class DesktopPet:
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem("退出", lambda i, q: self.root.after(0, self._quit)),
             )
-            icon = Image.new("RGB", (64, 64), (30, 100, 200))
-            self._tray = pystray.Icon("大肥鱼桌宠", icon, "大肥鱼桌宠", menu)
+            # 使用角色形象作为托盘图标（优先小图，带透明通道）
+            icon_img = None
+            for candidate in (
+                "assets/deepseek_whale/expressions_small/cheerful.png",
+                "assets/deepseek_whale/expressions/cheerful.png",
+                "assets/deepseek_whale/idle/frame_000.png",
+            ):
+                full = res(candidate)
+                if os.path.exists(full):
+                    icon_img = Image.open(full).convert("RGBA")
+                    icon_img.thumbnail((64, 64), Image.Resampling.LANCZOS)
+                    # pystray需要RGB模式
+                    bg = Image.new("RGBA", icon_img.size, (0, 0, 0, 0))
+                    bg.paste(icon_img, (0, 0), icon_img)
+                    icon_img = bg.convert("RGB")
+                    break
+            if icon_img is None:
+                icon_img = Image.new("RGB", (64, 64), (30, 100, 200))
+            self._tray = pystray.Icon("大肥鱼桌宠", icon_img, "大肥鱼桌宠", menu)
             threading.Thread(target=self._tray.run, daemon=True).start()
         except Exception as e:
             print(f"[托盘] {e}")

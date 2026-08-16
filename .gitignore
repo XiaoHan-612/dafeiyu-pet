@@ -2,10 +2,10 @@
 test_*.png
 test_*.jpg
 
-# 配置文件（用户特定）
+# 配置文件（用户特定，运行时生成在AppData）
 config.json
 
-# Python
+# Python缓存
 __pycache__/
 *.pyc
 *.pyo
@@ -18,11 +18,6 @@ __pycache__/
 .vscode/
 .idea/
 
-# 构建产物
+# 打包输出目录（dist是构建产物，根目录exe才是成品）
 dist/
 build/
-*.spec
-icon.ico
-
-# 最终exe（构建产物，可用打包脚本重新生成）
-大肥鱼桌宠.exe

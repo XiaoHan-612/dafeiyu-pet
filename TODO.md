@@ -28,7 +28,7 @@
 
 ```
 大肥鱼/
-├── 大肥鱼桌宠.exe          # 最终成品（单文件）
+├── DaFeiYuPet-v1.0.0.exe          # 最终成品（单文件）
 ├── desktop_pet.py          # 主程序
 ├── preprocess_assets.py    # 资源预处理脚本
 ├── requirements.txt        # 依赖

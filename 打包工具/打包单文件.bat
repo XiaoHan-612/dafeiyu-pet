@@ -18,7 +18,7 @@ echo.
 pyinstaller ^
     --onefile ^
     --windowed ^
-    --name "大肥鱼桌宠" ^
+    --name "DaFeiYuPet-v1.0.0" ^
     --add-data "assets;assets" ^
     --icon "icon.ico" ^
     --noconfirm ^
@@ -30,9 +30,9 @@ if errorlevel 1 (
     echo [错误] 打包失败！请检查错误信息。
 ) else (
     echo [完成] 打包成功！
-    echo [位置] 可执行文件在 dist\大肥鱼桌宠.exe
+    echo [位置] 可执行文件在 dist\DaFeiYuPet-v1.0.0.exe
     echo.
-    echo 提示：单文件模式启动较慢，运行时需要将 assets 文件夹放在 exe 同目录。
+    echo 提示：单文件模式启动稍慢（需解压资源），exe 可独立运行。
 )
 echo.
 pause

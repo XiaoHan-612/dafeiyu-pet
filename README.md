@@ -44,13 +44,13 @@ python desktop_pet.py
 打包工具/打包单文件.bat
 ```
 
-打包完成后生成 `大肥鱼桌宠.exe`（单文件，含全部资源，可独立分发）。
+打包完成后生成 `DaFeiYuPet-v1.0.0.exe`（单文件，含全部资源，可独立分发）。
 
 ## 📁 项目结构
 
 ```
 大肥鱼/
-├── 大肥鱼桌宠.exe          # 最终成品（单文件，双击即用）
+├── DaFeiYuPet-v1.0.0.exe          # 最终成品（单文件，双击即用）
 ├── desktop_pet.py          # 主程序
 ├── preprocess_assets.py    # 资源预处理脚本
 ├── requirements.txt        # Python依赖
@@ -62,7 +62,7 @@ python desktop_pet.py
 │   ├── 打包单文件.bat      # 打包脚本（推荐）
 │   ├── 打包文件夹.bat      # 旧方案打包脚本
 │   ├── icon.ico            # 程序图标
-│   └── 大肥鱼桌宠.spec     # 打包配置
+│   └── DaFeiYuPet-v1.0.0.spec  # 打包配置
 └── assets/deepseek_whale/
     ├── idle/               # 待机动画(6帧)
     ├── hover/              # 行走动画(5帧)

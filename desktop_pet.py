@@ -36,10 +36,17 @@ def get_base_path():
 
 
 def get_config_path():
-    """配置文件放在exe同目录（单文件模式不能放_MEIPASS临时目录）"""
+    """配置文件放在用户AppData目录（避免exe目录出现多余文件）"""
     if getattr(sys, 'frozen', False):
-        return os.path.join(os.path.dirname(sys.executable), "config.json")
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+        base = os.environ.get('APPDATA') or os.path.dirname(sys.executable)
+    else:
+        base = os.path.dirname(os.path.abspath(__file__))
+    cfg_dir = os.path.join(base, "DaFeiYuDesktopPet")
+    try:
+        os.makedirs(cfg_dir, exist_ok=True)
+    except Exception:
+        pass
+    return os.path.join(cfg_dir, "config.json")
 
 
 def res(relative):
@@ -620,7 +627,7 @@ class DesktopPet:
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem("退出", lambda i, q: self.root.after(0, self._quit)),
             )
-            # 使用角色形象作为托盘图标（优先小图，带透明通道）
+            # 使用角色形象作为托盘图标（保留RGBA透明通道）
             icon_img = None
             for candidate in (
                 "assets/deepseek_whale/expressions_small/cheerful.png",
@@ -631,13 +638,9 @@ class DesktopPet:
                 if os.path.exists(full):
                     icon_img = Image.open(full).convert("RGBA")
                     icon_img.thumbnail((64, 64), Image.Resampling.LANCZOS)
-                    # pystray需要RGB模式
-                    bg = Image.new("RGBA", icon_img.size, (0, 0, 0, 0))
-                    bg.paste(icon_img, (0, 0), icon_img)
-                    icon_img = bg.convert("RGB")
                     break
             if icon_img is None:
-                icon_img = Image.new("RGB", (64, 64), (30, 100, 200))
+                icon_img = Image.new("RGBA", (64, 64), (30, 100, 200, 255))
             self._tray = pystray.Icon("大肥鱼桌宠", icon_img, "大肥鱼桌宠", menu)
             threading.Thread(target=self._tray.run, daemon=True).start()
         except Exception as e:

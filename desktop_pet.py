@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-桌面宠物 v4.0 - DeepSeek大肥鱼
+桌面宠物 v1.0.0 - DeepSeek大肥鱼
 透明窗口 | 4套动画 | 表情保持 | 单实例锁
 """
 

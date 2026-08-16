@@ -23,3 +23,6 @@ dist/
 build/
 *.spec
 icon.ico
+
+# 最终exe（构建产物，可用打包脚本重新生成）
+大肥鱼桌宠.exe

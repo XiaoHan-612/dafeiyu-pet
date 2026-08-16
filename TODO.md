@@ -1,63 +1,43 @@
-# 桌面宠物 - 待解决问题
+# 桌面宠物 - 项目状态
 
-## 当前状态
-- 程序基本功能正常（表情切换、拖拽、右键菜单等）
-- **核心问题：图片透明度处理不正确**
+## ✅ v4.0 已完成（2026-08-16）
 
-## 问题详情
+### 修复的核心问题
+1. **窗口透明**：品红 `#ff00ff` 透明键 + 半透明像素RGB强制品红
+   - 根因：tkinter 的 `-transparentcolor` 是精确匹配，角色边缘半透明像素与品红背景混合后产生"近品红"颜色无法被匹配
+   - 解决：`prepare_transparent()` 把所有 alpha<255 的像素 RGB 强制设为纯品红，混合后仍是纯品红 → 完美透明
+   - 实测：截图中品红像素 = 0
 
-### 1. GIF动图背景问题
-- 原始GIF有棋盘格背景（两种灰色：RGB(238,237,237) 和 RGB(202,202,202)）
-- GIF只有1个透明索引，只能设置一种颜色为透明
-- 需要把两种灰色都设为透明，但GIF格式不支持
+2. **4套动画接入**：
+   - 待机 → `idle/`（6帧）
+   - 自动行走 → `hover/`（5帧）
+   - 单击 → `success/`（6帧）
+   - 拖拽 → `working/`（6帧）
 
-### 2. 解决方案
-- **方案A**：将GIF转换为PNG帧序列，PNG支持完整的alpha透明通道
-- **方案B**：使用专业抠图库（rembg）处理图片
-- **方案C**：寻找已经抠好图的资源
+3. **表情保持**：右键手动选择的表情保持到下次交互，临时反应（点击/悬停）几秒后消失
 
-### 3. 已完成的工作
-- 已将GIF转换为PNG帧序列（idle、hover、success、working）
-- PNG帧有透明通道，但显示时背景是黑色的
-- 需要修复PNG帧的透明度显示问题
+4. **单实例锁**：Windows互斥体，第二个实例自动退出
 
-## 已下载的资源
-- `assets/resources/keleus-deepseek-pet/` - 16种表情PNG + 27个WebP动画
-- `assets/resources/dafeiyu-pet/` - 三视图
-- GitHub仓库：https://github.com/gmskywalker/deepseek-fat-fish-codex-pet
+5. **表情预缩放**：16个表情预缩放到400x400存 `expressions_small/`，启动更快
 
-## 可能的解决方案
+### 遗留问题（待处理）
+- [ ] 动画帧率固定100ms，可考虑按原始GIF的duration播放
+- [ ] 自动移动时宠物走路动画（hover）只播放800ms
+- [ ] 打包测试（build.bat 未验证）
+- [ ] 更多表情资源整合（桌面有 `大肥鱼_resources_backup` 备份的WebP动画）
 
-### 方案1：使用专业抠图库
-- `rembg` - 基于AI的自动抠图
-- `transparent-background` - 另一个抠图库
-- 需要安装额外依赖
-
-### 方案2：使用rembg预处理图片
-- 在程序外先用rembg处理所有图片
-- 保存为带透明通道的PNG
-- 程序直接加载处理后的图片
-
-### 方案3：寻找已经抠好图的资源
-- 搜索已经去背景的DeepSeek大肥鱼图片
-- 可能在Pixiv、微博等平台有
-
-### 方案4：使用WebP动图
-- 下载的资源中有WebP格式的动图
-- WebP支持透明通道，可能质量更好
-- 需要修改程序支持WebP格式
-
-## 下次继续时的建议
-1. 先用rembg预处理所有图片，保存为PNG
-2. 或者寻找已经抠好图的资源
-3. 修复表情切换后恢复默认动图的问题
-4. 整合更多下载的资源（WebP动图等）
-
-## Git提交历史
+### 项目结构
 ```
-29d982d 修复图片透明度问题（未完全解决）
-3040b1f 桌面宠物 v3.0 - 修复表情透明度和交互问题
-6b02ca8 桌面宠物 v2.0 - 丰富表情和交互
-9d74f47 添加.gitignore，清理测试文件
-c97cc25 桌面宠物 v1.0 - 基础功能完成
+大肥鱼/
+├── desktop_pet.py           # 主程序
+├── preprocess_assets.py     # 资源预处理脚本
+├── README.md                # 说明文档
+├── TODO.md                  # 项目状态
+├── build.bat                # 单文件打包
+├── build_dir.bat            # 文件夹打包
+├── requirements.txt         # 依赖
+└── assets/deepseek_whale/
+    ├── idle/ hover/ success/ working/   # 4套动画帧
+    ├── expressions/                     # 16个表情原图
+    └── expressions_small/               # 16个表情预缩放小图
 ```
